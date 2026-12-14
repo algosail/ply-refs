@@ -1,48 +1,42 @@
 '' First-class mutable reference cells (Ref) for local state inside effects and reactive runtimes.
 
-( Ref, new, read, write, modify, modify_, modifyWith ) @
-
-"@plylang/prelude" ( add, inc ) ~
+.use "@plylang/prelude" add inc ;
 
 '' A first-class mutable reference cell.
-.Ref ( a. ) *
+..foreign Ref a ;
 
 '' Creates a new Ref initialized with the given value.
-.new ( a -- ( Ref a ) ) [ new_ref ] ::
+..def new ( a -- ( Ref a ) ) new_ref ;
 
-.new_ref ( a -- ( Ref a ) ) **
+.foreign new_ref ( a -- ( Ref a ) ) ;
 
-"new and read" < 10 > [ 10 new read ] ??
+.example "new and read" < 10 > 10 new read ;
 
 '' Reads the current value stored in the Ref.
-.read ( ( Ref a ) -- a ) [ read_ref ] ::
+..def read ( ( Ref a ) -- a ) read_ref ;
 
-.read_ref ( ( Ref a ) -- a ) **
+.foreign read_ref ( ( Ref a ) -- a ) ;
 
 '' Overwrites the value stored in the Ref.
-.write ( ( Ref a ) a -- ) [ write_ref ] ::
+..def write ( ( Ref a ) a -- ) write_ref ;
 
-.write_ref ( ( Ref a ) a -- ) **
+.foreign write_ref ( ( Ref a ) a -- ) ;
 
-"write updates value" < 20 > [ 10 new dup 20 write read ] ??
+.example "write updates value" < 20 > 10 new dup 20 write read ;
 
 '' Updates the Ref with a quotation and returns the new value.
-.modify ( ( Ref a ) ( a -- a ) -- a ) [
-  dupd [ read ] dip call tuck write
-] ::
+..def modify ( ( Ref a ) ( a -- a ) -- a ) dupd [ read ] dip call tuck write ;
 
-"modify returns new value" < 11 11 > [ 10 new dup [ inc ] modify swap read ] ??
+.example "modify returns new value" < 11 11 > 10 new dup [ inc ] modify swap read ;
 
 '' Updates the Ref with a quotation, discarding the new value.
-.modify_ ( ( Ref a ) ( a -- a ) -- ) [
-  modify drop
-] ::
+..def modify_ ( ( Ref a ) ( a -- a ) -- ) modify drop ;
 
-"modify_ updates in place" < 15 > [ 10 new dup [ 5 add ] modify_ read ] ??
+.example "modify_ updates in place" < 15 > 10 new dup [ 5 add ] modify_ read ;
 
 '' Updates the Ref with a quotation that produces the new value (lower) and a return value (upper).
-.modifyWith ( ( Ref a ) ( a -- a b ) -- b ) [
-  dupd [ read ] dip call [ write ] dip
-] ::
+..def modifyWith ( ( Ref a ) ( a -- a b ) -- b ) dupd [ read ] dip call [ write ] dip ;
 
-"modifyWith returns computed result" < 10 11 > [ 10 new dup [ dup inc swap ] modifyWith swap read ] ??
+.example "modifyWith returns computed result" < 10 11 >
+  10 new dup [ dup inc swap ] modifyWith swap read
+;
